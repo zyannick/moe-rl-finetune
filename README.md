@@ -345,20 +345,19 @@ Given the limited training budget, the improvements are modest but encouraging. 
 
 The current project provides a robust and reproducible baseline for fine-tuning MoE models with PPO. The following steps could be taken to further improve performance and production-readiness:
 
-1. **Inference:**
-    - Fix a small bug that happen during inference.
 
-2.  **Hyperparameter Optimization:**
+
+1.  **Hyperparameter Optimization:**
     - Conduct a systematic hyperparameter search using a tool like Optuna to find the optimal learning rate, PPO clipping epsilon, and entropy coefficient to maximize the final reward.
 
-3.  **Advanced Reward Shaping:**
+2.  **Advanced Reward Shaping:**
     - Implement a more sophisticated reward function that provides partial credit for correct intermediate reasoning steps, rather than just the final answer. This could provide a denser reward signal and accelerate learning.
 
-4.  **Model Scaling & Exploration:**
+3.  **Model Scaling & Exploration:**
     - Experiment with larger, more powerful MoE models to assess the trade-off between performance, training time, and inference cost.
 
-5.  **Comprehensive Unit & Integration Testing:**
+4.  **Comprehensive Unit & Integration Testing:**
     - Expand the test suite to cover all critical utility functions and add integration tests for the full DVC pipeline to ensure long-term reliability.
 
-6.  **Productionization & Serving:**
+5.  **Productionization & Serving:**
     - Package the final, fine-tuned model for serving. This would involve creating a lightweight inference API (e.g., using FastAPI) and optimizing the model for low-latency, batched inference.
