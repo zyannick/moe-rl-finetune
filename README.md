@@ -74,7 +74,14 @@ This project uses Docker and DVC to ensure a completely reproducible environment
     cd moe-rl-finetune
     ```
 
-2. Create a Virtual Environment and Install Dependencies
+2.  Download and Place the Results:
+    Download the final model, data, and metrics from the link below. This is necessary to reproduce the final state of the project.
+
+    [**Download `ppo_moe_outputs.zip` https://drive.google.com/file/d/184t68pEkdHvwCm3WNVJ3MJBl0_KD-Ior/view?usp=sharing**]
+
+    After downloading, unzip the contents into your project's root directory.
+
+3. Create a Virtual Environment and Install Dependencies
 
     ```bash
     # Create a python env usin uv/anaconda (python 3.12)
@@ -86,22 +93,14 @@ This project uses Docker and DVC to ensure a completely reproducible environment
     uv pip install -r requirements.txt
     ```
 
-3. Download the Model & Data
-
-    This command will use DVC to pull the versioned model, data, and outputs from the public S3 remote.
-
-    ```bash
-    dvc pull
-    ```
-
-1.  **Create Local Directories:**
+4.  **Create Local Directories:**
     Before the first run, create the necessary directories for outputs and caches. This ensures the Docker container has the correct permissions.
 
     ```bash
     mkdir -p data ppo_moe_outputs mlruns hf_cache mpl_config
     ```
 
-3.  **Run the Full Pipeline:**
+5.  **Run the Full Pipeline:**
     This single command executes the entire DVC pipeline, from data preparation to training and evaluation.
 
     ```bash
@@ -116,7 +115,7 @@ This project uses Docker and DVC to ensure a completely reproducible environment
 
     The final model, checkpoints, and metrics will be available in the `ppo_moe_outputs/` directory, and experiment results can be viewed via the MLflow UI.
 
-4.  **Launch MLflow UI (Optional):**
+6.  **Launch MLflow UI (Optional):**
     To view the experiment results, run the MLflow UI server:
     ```bash
     mlflow server --backend-store-uri sqlite:///ppo_moe_outputs/mlflow.db --port 5000
