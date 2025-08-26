@@ -304,7 +304,7 @@ The previous two figs, show the reward and the total loss for each steps. We can
 
 The following fig represent the overall expert utilization during the second epoch/step. The key takeaway is the complete absence of expert collapse. Every one of the 64 experts is active and contributing to the computation, as shown by the fact that no bar is at zero. The workload is well-distributed around the theoretical average of 1.56%, confirming that the model is leveraging its full capacity.
 
-![alt text](ppo_moe_outputs/checkpoints/allenai_OLMoE-1B-7B-0924_gsm8k_20250826_102646/visualizations/overall_expert_utilization_0001.png)
+![alt text](docs/overall_expert_utilization_0001.png)
 
 This second fig shows the layer-wize heatmap. It explains why the overall usage is not perfectly flat: the model has learned to specialized its experts. This visualization shows that different layers within the network have developed strong preferences for specific experts. For example:
 
@@ -314,7 +314,7 @@ This second fig shows the layer-wize heatmap. It explains why the overall usage 
 
 - Layer 11 has found Expert 48 to be particularly effective for its specific processing stage.
 
-![alt text](ppo_moe_outputs/checkpoints/allenai_OLMoE-1B-7B-0924_gsm8k_20250826_102646/visualizations/layer_wise_expert_heatmap_0001.png)
+![alt text](docs/layer_wise_expert_heatmap_0001.png)
 
 
 ### Conclusion
