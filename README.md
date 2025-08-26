@@ -56,30 +56,43 @@ The sparse activation pattern means faster forward passes compared to dense 7B m
 
 ## Usage
 
-This project uses Docker and DVC to ensure a completely reproducible environment. You can launch the training using python or docker. To use python:
-
-```bash
-# Create a python env usin uv/anaconda (python 3.12)
-# conda create -n moe python=3.12
-# conda activate moe
-# pip install -r requirements.txt
-uv venv -p 3.12
-source .venv/bin/activate
-uv pip install -r requirements.txt
-
-# Launch the pipeline
-python src/run_pipeline.py --pipeline_stage full_pipeline
-```
-
-You can also launch the pipeline using dvc and docker by following the next instructions.
+This project uses Docker and DVC to ensure a completely reproducible environment.
 
 ### Prerequisites
 
 - [Docker](https://www.docker.com/get-started)
 - [DVC](https://dvc.org/doc/install)
+- git
 - NVIDIA GPU with drivers compatible with CUDA 12.1 or higher.
 
-### Steps
+### Setup & Installation
+
+1. Clone the Repository
+
+    ```bash
+    git clone https://github.com/zyannick/moe-rl-finetune.git
+    cd moe-rl-finetune
+    ```
+
+2. Create a Virtual Environment and Install Dependencies
+
+    ```bash
+    # Create a python env usin uv/anaconda (python 3.12)
+    # conda create -n moe python=3.12
+    # conda activate moe
+    # pip install -r requirements.txt
+    uv venv -p 3.12
+    source .venv/bin/activate
+    uv pip install -r requirements.txt
+    ```
+
+3. Download the Model & Data
+
+    This command will use DVC to pull the versioned model, data, and outputs from the public S3 remote.
+
+    ```bash
+    dvc pull
+    ```
 
 1.  **Create Local Directories:**
     Before the first run, create the necessary directories for outputs and caches. This ensures the Docker container has the correct permissions.
@@ -88,18 +101,17 @@ You can also launch the pipeline using dvc and docker by following the next inst
     mkdir -p data ppo_moe_outputs mlruns hf_cache mpl_config
     ```
 
-2.  **Build the Docker Image:**
-    This command, managed by DVC, builds the Docker image with all necessary dependencies.
-
-    ```bash
-    dvc repro build_docker
-    ```
-
 3.  **Run the Full Pipeline:**
     This single command executes the entire DVC pipeline, from data preparation to training and evaluation.
 
     ```bash
+    # Launch the full pipeline inside a docker
     dvc repro
+    ```
+    or
+    ```bash
+    # Launch the full pipeline inside a docker
+    python src/run_pipeline.py --pipeline_stage full_pipeline
     ```
 
     The final model, checkpoints, and metrics will be available in the `ppo_moe_outputs/` directory, and experiment results can be viewed via the MLflow UI.

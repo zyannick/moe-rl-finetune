@@ -4,3 +4,7 @@
     url = s3://dvc-ppo-moe-storage/ppo-moe-reasoning
     access_key_id = ""
     secret_access_key = ""
+    region = eu-west-3
+    profile = default
+    use_ssl = true
+    endpointurl = https://s3.amazonaws.com
