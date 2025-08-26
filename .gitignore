@@ -1,3 +1,13 @@
+*.pyc
+data/
+logs/
+.vscode
+.trunk/
+mlruns/
+ppo_moe_outputs
+
+hf_cache
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
