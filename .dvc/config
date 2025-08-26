@@ -2,3 +2,5 @@
     remote = my-s3-remote
 ['remote "my-s3-remote"']
     url = s3://dvc-ppo-moe-storage/ppo-moe-reasoning
+    access_key_id = ""
+    secret_access_key = ""
