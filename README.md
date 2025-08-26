@@ -341,9 +341,9 @@ Given the limited training budget, the improvements are modest but encouraging. 
 ## Code Structure
 
 - `src/`: Contains all the core Python source code.
+  - `run_pipeline.py`: the entry point of the program
   - `pipeline.py`: The main pipeline orchestrator with the state machine.
-  - `ppo_moe_trainer.py`: The core PPO training loop.
-  - `models/`: Contains model-related classes, including the `ExpertUsageTracker`.
+  - `models/`: Contains model-related classes, including the `ExpertUsageTracker` and  `ppo_moe_trainer.py` the core PPO training loop.
   - `utils/`: Contains helper classes for configuration, logging, and error handling.
 - `dvc.yaml`: Defines the DVC pipeline stages.
 - `run_in_docker.sh`: Helper script for running stages inside Docker.
