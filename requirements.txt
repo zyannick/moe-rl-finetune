@@ -16,3 +16,4 @@ seaborn
 pytest
 dvc
 awscli
+dvc-s3
