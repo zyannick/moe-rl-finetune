@@ -107,6 +107,7 @@ class PPOTrainingStrategy:
         self.bleu_metric = evaluate.load("bleu")
         self.rouge_metric = evaluate.load("rouge")
         self.expert_usage_stats: List[Dict[str, Any]] = []
+        self.float16_type = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
 
         self.scaler = GradScaler(
             init_scale=self.config.training_params.amp_init_scale,
@@ -117,9 +118,9 @@ class PPOTrainingStrategy:
         )
 
         self.kl_controller = AdaptiveKLController(
-            init_kl_coef=0.2,
-            target=6.0,
-            horizon=10000,
+            init_kl_coef=self.config.training_params.kl_penalty_init_coef,
+            target=self.config.training_params.kl_target,
+            horizon=self.config.training_params.kl_horizon,
         )
 
     def run_training_step(
@@ -271,7 +272,7 @@ class PPOTrainingStrategy:
             with autocast(
                 device_type="cuda" if torch.cuda.is_available() else "cpu",
                 enabled=trainer.config.training_params.use_mixed_precision,
-                dtype=torch.bfloat16,
+                dtype=self.float16_type,
             ):
                 response_tensors = trainer._generate_responses(query_tensors)
 
@@ -288,7 +289,7 @@ class PPOTrainingStrategy:
             with autocast(
                 device_type="cuda" if torch.cuda.is_available() else "cpu",
                 enabled=trainer.config.training_params.use_mixed_precision,
-                dtype=torch.bfloat16,
+                dtype=self.float16_type,
             ):
                 logits, _, values = trainer.policy_model(
                     full_tensors, attention_mask=attention_mask, return_dict=True
@@ -489,7 +490,7 @@ class PPOTrainingStrategy:
         with autocast(
             device_type="cuda" if torch.cuda.is_available() else "cpu",
             enabled=trainer.config.training_params.use_mixed_precision,
-            dtype=torch.bfloat16,
+            dtype=self.float16_type,
         ):
             logits, _, new_values = trainer.policy_model(
                 mb_full_tensors, attention_mask=mb_attention_mask
@@ -626,7 +627,7 @@ class PPOTrainingStrategy:
                     with autocast(
                         device_type="cuda" if torch.cuda.is_available() else "cpu",
                         enabled=trainer.config.training_params.use_mixed_precision,
-                        dtype=torch.bfloat16,
+                        dtype=self.float16_type,
                     ):
                         generation_start_time = time.perf_counter()
                         response_tensors = trainer._generate_responses(query_tensors)
@@ -646,7 +647,7 @@ class PPOTrainingStrategy:
                     with autocast(
                         device_type="cuda" if torch.cuda.is_available() else "cpu",
                         enabled=trainer.config.training_params.use_mixed_precision,
-                        dtype=torch.bfloat16,
+                        dtype=self.float16_type,
                     ):
                         policy_logits, _, policy_values = trainer.policy_model(
                             full_tensors,

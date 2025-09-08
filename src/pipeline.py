@@ -180,6 +180,7 @@ class ModelManager:
         self.config = config
         self.logger = logger
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.float16_type = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         self.tokenizer: Optional[AutoTokenizer] = None
         self.policy_model: Optional[MoEModelWithTracking] = None
         self.reference_model: Optional[PatchedAutoModelForCausalLMWithValueHead] = None
@@ -335,7 +336,7 @@ class ModelManager:
             quantization_config = BitsAndBytesConfig(
                 load_in_4bit=True,
                 bnb_4bit_quant_type="nf4",
-                bnb_4bit_compute_dtype=torch.bfloat16,
+                bnb_4bit_compute_dtype=self.float16_type,
                 bnb_4bit_use_double_quant=True,
             )
 
@@ -343,7 +344,7 @@ class ModelManager:
             base_model = AutoModelForCausalLM.from_pretrained(
                 self.config.pretrained_model_name,
                 quantization_config=quantization_config,
-                torch_dtype=torch.bfloat16,
+                dtype=self.float16_type,
                 device_map="auto",
             )
 
@@ -388,9 +389,11 @@ class ModelManager:
         )
         model_with_v_head = prepare_model_for_kbit_training(model_with_v_head)
 
+        self.logger.info(f"Applying LoRA to {model_name} with r : {self.config.training_params.lora_r}, alpha : {self.config.training_params.lora_alpha}, dropout : {self.config.training_params.lora_dropout}")
+
         lora_config = LoraConfig(
-            r=4,
-            lora_alpha=8,
+            r=self.config.training_params.lora_r,
+            lora_alpha=self.config.training_params.lora_alpha,
             target_modules=[
                 "q_proj",
                 "k_proj",
@@ -400,7 +403,7 @@ class ModelManager:
                 "up_proj",
                 "down_proj",
             ],
-            lora_dropout=0.05,
+            lora_dropout=self.config.training_params.lora_dropout,
             bias="none",
             task_type="CAUSAL_LM",
         )
@@ -788,7 +791,7 @@ class PipelineStateMachine:
                 PipelineState.READY,
                 PipelineState.ERROR,
                 PipelineState.CLEANUP,
-                PipelineState.INFERRING
+                PipelineState.INFERRING,
             ],
             PipelineState.DATA_PREPARING: [
                 PipelineState.READY,
@@ -1034,7 +1037,7 @@ class MoERLPipeline:
 
         if isinstance(prompts, str):
             prompts = [prompts]
-            
+
         self.logger.info(f"Number of prompts to process: {len(prompts)}")
 
         request = InferenceRequest(prompts=prompts, **kwargs)

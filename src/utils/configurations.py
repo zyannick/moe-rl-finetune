@@ -168,7 +168,24 @@ class TrainingParams(BaseModel):
     )
 
     kl_penalty_init_coef: float = Field(
-        default=0.6, description="Initial KL penalty coefficient"
+        default=0.2, description="Initial KL penalty coefficient"
+    )
+
+    kl_target: float = Field(
+        default=6.0, description="Target KL divergence"
+    )
+    kl_horizon: int = Field(
+        default=10000, description="Horizon for KL controller"
+    )
+
+    lora_r: int = Field(
+        default=4, description="LoRA rank"
+    )
+    lora_alpha: int = Field(
+        default=8, description="LoRA alpha"
+    )
+    lora_dropout: float = Field(
+        default=0.05, description="LoRA dropout"
     )
 
     @field_validator("learning_rate")

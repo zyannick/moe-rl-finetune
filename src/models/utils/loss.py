@@ -198,7 +198,6 @@ def compute_advantages(
     dones_tensor = torch.zeros_like(values)
     dones_tensor[:, -1] = dones.float()
 
-    last_gae_lam = 0
     advantages_reversed = []
 
     for t in reversed(range(sequence_length)):
